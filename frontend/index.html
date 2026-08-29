@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Blood Bank System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-theme="dark">
+
+<!-- BIRTHDAY POPUP -->
+<div id="birthdayPopup" class="birthday-popup" style="display:none;">
+  <div class="birthday-inner">
+    <div class="birthday-emojis">🎂 🎉 🎈</div>
+    <h2 id="birthdayTitle">Happy Birthday!</h2>
+    <p id="birthdayMsg"></p>
+    <button class="btn-primary" onclick="closeBirthday()">Thank You! 🩸</button>
+  </div>
+</div>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌗</button>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="loginPage" class="page active">
+  <div class="auth-container">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <span class="brand-drop">🩸</span>
+        <h1>Smart<br/>Blood<br/>Bank</h1>
+        <p>Saving lives through technology</p>
+      </div>
+      <div class="auth-stats">
+        <div class="astat"><span id="statDonors">0</span><small>Donors</small></div>
+        <div class="astat"><span id="statUnits">0</span><small>Units Available</small></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <button class="atab active" onclick="switchAuthTab('login')">Login</button>
+        <button class="atab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username"/></div>
+        <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password"/></div>
+        <button class="btn-primary full" onclick="login()">Login →</button>
+        <div id="loginMsg" class="form-msg"></div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" style="display:none;">
+        <div class="form-grid2">
+          <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="Your full name"/></div>
+          <div class="field"><label>Username</label><input type="text" id="regUser" placeholder="Choose username"/></div>
+          <div class="field"><label>Date of Birth</label><input type="date" id="regDob" onchange="checkAge()"/></div>
+          <div class="field"><label>Blood Group</label>
+            <select id="regBlood">
+              <option value="">Select</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div class="field"><label>Phone</label><input type="text" id="regPhone" placeholder="10 digit number"/></div>
+          <div class="field"><label>City</label><input type="text" id="regCity" placeholder="Your city"/></div>
+          <div class="field"><label>Weight (kg)</label><input type="number" id="regWeight" placeholder="e.g. 65"/></div>
+          <div class="field"><label>Password</label><input type="password" id="regPass" placeholder="Choose password"/></div>
+          <!-- OTP SECTION -->
+<div id="otpBox" style="display:none;" class="field full">
+  <label>Enter OTP</label>
+  <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6"/>
+</div>
+        </div>
+        <div id="ageRoleDisplay" class="role-display" style="display:none;"></div>
+        <button class="btn-primary full" onclick="register()">Create Account →</button>
+        <button class="btn-primary full" onclick="sendOTP()">Send OTP 📱</button>
+<div id="otpBox" style="display:none;">
+  <div class="field full" style="margin-top:12px">
+    <label>Enter OTP</label>
+    <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6"/>
+  </div>
+  <button class="btn-primary full" style="margin-top:8px" onclick="register()">Verify & Register ✅</button>
+</div>
+        <div id="registerMsg" class="form-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN PANEL ===================== -->
+<div id="adminPage" class="page">
+  <div class="app-layout">
+    <aside class="sidebar" id="adminSidebar">
+      <div class="sidebar-brand">🩸 BloodBank<span>Admin</span></div>
+      <nav>
+        <button class="slink active" onclick="adminSection('dashboard')">📊 Dashboard</button>
+        <button class="slink" onclick="adminSection('users')">👥 Manage Users</button>
+        <button class="slink" onclick="adminSection('donations')">💉 Donations</button>
+        <button class="slink" onclick="adminSection('requests')">🩸 Blood Requests</button>
+        <button class="slink" onclick="adminSection('stock')">🏦 Blood Stock</button>
+        <button class="slink" onclick="adminSection('events')">📅 Events</button>
+        <button class="slink" onclick="adminSection('analytics')">📈 Analytics</button>
+        <button class="slink" onclick="adminSection('ai')">🤖 AI Agent</button>
+      </nav>
+      <button class="sidebar-logout" onclick="logout()">⬅ Logout</button>
+    </aside>
+    <main class="main-area">
+      <div class="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="adminPageTitle">Dashboard</div>
+        <div class="topbar-right">
+          <button class="notif-btn" onclick="openNotifications()">🔔 <span id="adminNotifBadge" class="notif-badge" style="display:none;"></span></button>
+          <span class="topbar-user">👤 Admin</span>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="asec active">
+        <div class="stat-grid">
+          <div class="stat-card s1"><div class="snum" id="adTotalDonors">0</div><div class="slabel">Total Donors</div></div>
+          <div class="stat-card s2"><div class="snum" id="adTotalRequests">0</div><div class="slabel">Blood Requests</div></div>
+          <div class="stat-card s3"><div class="snum" id="adPendingReq">0</div><div class="slabel">Pending Requests</div></div>
+          <div class="stat-card s4"><div class="snum" id="adLivesSaved">0</div><div class="slabel">Lives Saved</div></div>
+        </div>
+        <div class="dash-row">
+          <div class="dash-card">
+            <h3>Blood Stock Levels</h3>
+            <div id="adminStockBars" class="stock-bars"></div>
+          </div>
+          <div class="dash-card">
+            <h3>🏆 Donor of the Month</h3>
+            <div id="donorOfMonth" class="donor-month"></div>
+          </div>
+        </div>
+        <div class="dash-card full-width">
+          <h3>🚨 Recent Blood Requests</h3>
+          <div id="recentRequests"></div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="sec-users" class="asec">
+        <div class="sec-header">
+          <h2>Manage Users</h2>
+          <input type="text" placeholder="Search by name, blood group, city..." id="userSearch" oninput="filterUsers()" class="search-input"/>
+        </div>
+        <div id="userTable" class="data-table"></div>
+      </section>
+
+      <!-- DONATIONS -->
+      <section id="sec-donations" class="asec">
+        <h2>All Donations</h2>
+        <div id="donationTable" class="data-table"></div>
+      </section>
+
+      <!-- REQUESTS -->
+      <section id="sec-requests" class="asec">
+        <h2>Blood Requests</h2>
+        <div id="requestTable"></div>
+      </section>
+
+      <!-- STOCK -->
+      <section id="sec-stock" class="asec">
+        <h2>Blood Stock</h2>
+        <div id="adminStockGrid" class="stock-grid"></div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="sec-events" class="asec">
+        <div class="sec-header">
+          <h2>Blood Drive Events</h2>
+          <button class="btn-primary" onclick="openEventModal()">+ Create Event</button>
+        </div>
+        <div id="adminEventsList"></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="sec-analytics" class="asec">
+        <h2>Analytics</h2>
+        <div class="analytics-grid">
+          <div class="dash-card"><h3>Most Requested Blood Group</h3><div id="mostRequested" class="ana-val"></div></div>
+          <div class="dash-card"><h3>Top Donor City</h3><div id="topCity" class="ana-val"></div></div>
+          <div class="dash-card"><h3>Total Donations This Month</h3><div id="monthDonations" class="ana-val"></div></div>
+          <div class="dash-card"><h3>Total Lives Saved</h3><div id="totalLivesSaved" class="ana-val"></div></div>
+        </div>
+        <div class="dash-card full-width">
+          <h3>Blood Group Distribution</h3>
+          <div id="bgDistribution" class="bg-dist"></div>
+        </div>
+      </section>
+
+      <!-- AI AGENT -->
+      <section id="sec-ai" class="asec">
+        <div class="sec-header">
+          <h2>🤖 AI Agent</h2>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="ai-toggle-wrap">
+              <span class="ai-status-dot" id="aiStatusDot"></span>
+              <span style="font-size:0.85rem;font-weight:600">Autonomy</span>
+              <label class="ai-toggle">
+                <input type="checkbox" id="aiAutonomyToggle" onchange="toggleAiAutonomy(this.checked)"/>
+                <span class="ai-toggle-slider"></span>
+              </label>
+            </div>
+            <button class="btn-primary" style="padding:8px 16px;font-size:0.8rem" onclick="loadAiPanel()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card s1"><div class="snum" id="aiPendingCount">0</div><div class="slabel">Pending Requests</div></div>
+          <div class="stat-card s2"><div class="snum" id="aiFulfilledCount">0</div><div class="slabel">Fulfilled (30d)</div></div>
+          <div class="stat-card s3"><div class="snum" id="aiEmergencyCount">0</div><div class="slabel">Emergencies (30d)</div></div>
+          <div class="stat-card s4"><div class="snum" id="aiActionsCount">0</div><div class="slabel">AI Actions Logged</div></div>
+        </div>
+
+        <div class="dash-card full-width">
+          <h3>🧠 AI Forecast</h3>
+          <div id="aiForecastBox" class="ai-forecast-box">Loading AI forecast…</div>
+        </div>
+
+        <div class="dash-card full-width">
+          <h3>🩸 Active Requests — AI Controls</h3>
+          <div id="aiRequestsTable" class="data-table"></div>
+        </div>
+
+        <div class="dash-row">
+          <div class="dash-card">
+            <h3>📞 AI Voice Call (Demo)</h3>
+            <p style="font-size:0.8rem;color:var(--text2);margin-bottom:12px">Talk to a donor live using AI voice — browser mic + speaker, powered by Gemini.</p>
+            <div id="aiVoiceDonorPicker"></div>
+            <button class="btn-primary" style="margin-top:10px" onclick="openAiVoiceCall()">▶ Open Voice Call Panel</button>
+          </div>
+          <div class="dash-card">
+            <h3>📋 Live AI Activity Log</h3>
+            <div id="aiActivityLog" class="ai-log-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== USER PANEL ===================== -->
+<div id="userPage" class="page">
+  <div class="app-layout">
+    <aside class="sidebar" id="userSidebar">
+      <div class="sidebar-brand">🩸 BloodBank</div>
+      <nav>
+        <button class="slink active" onclick="userSection('home')">🏠 Home</button>
+        <button class="slink" onclick="userSection('donate')">💉 Donate Blood</button>
+        <button class="slink" onclick="userSection('request')">🩸 Request Blood</button>
+        <button class="slink" onclick="userSection('search')">🔍 Search Donors</button>
+        <button class="slink" onclick="userSection('myrequests')">📋 My Requests</button>
+        <button class="slink" onclick="userSection('history')">📜 My Donations</button>
+        <button class="slink" onclick="userSection('profile')">👤 My Profile</button>
+        <button class="slink" onclick="userSection('compatibility')">🔬 Compatibility</button>
+        <button class="slink" onclick="userSection('events')">📅 Events</button>
+        <button class="slink" onclick="userSection('faq')">❓ FAQ</button>
+      </nav>
+      <button class="sidebar-logout" onclick="logout()">⬅ Logout</button>
+    </aside>
+    <main class="main-area">
+      <div class="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="userPageTitle">Home</div>
+        <div class="topbar-right">
+          <button class="notif-btn" onclick="openNotifications()">🔔 <span id="userNotifBadge" class="notif-badge" style="display:none;"></span></button>
+          <span class="topbar-user" id="userGreeting">👤</span>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <section id="usec-home" class="usec active">
+        <div class="user-hero">
+          <h1 id="heroTitle">Welcome back!</h1>
+          <p id="heroSub">Your blood can save lives today.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card s1"><div class="snum" id="uDonationCount">0</div><div class="slabel">My Donations</div></div>
+          <div class="stat-card s2"><div class="snum" id="uPoints">0</div><div class="slabel">Reward Points</div></div>
+          <div class="stat-card s3"><div class="snum" id="uStreak">0</div><div class="slabel">Donation Streak 🔥</div></div>
+          <div class="stat-card s4"><div class="snum" id="uDaysLeft">-</div><div class="slabel">Days to Next Donation</div></div>
+        </div>
+        <div class="dash-row">
+          <div class="dash-card">
+            <h3>🏅 My Badges</h3>
+            <div id="myBadges" class="badges-grid"></div>
+          </div>
+          <div class="dash-card">
+            <h3>🩸 Matching Blood Requests</h3>
+            <div id="matchingRequests"></div>
+          </div>
+        </div>
+        <!-- SOS BUTTON -->
+        <div class="sos-section">
+          <button class="sos-btn" onclick="triggerSOS()">
+            🆘 EMERGENCY SOS
+            <span>One click urgent blood request</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- DONATE -->
+      <section id="usec-donate" class="usec">
+        <h2>Donate Blood</h2>
+        <div id="donateContent"></div>
+      </section>
+
+      <!-- REQUEST -->
+      <section id="usec-request" class="usec">
+        <h2>Request Blood</h2>
+        <div class="form-card">
+          <div class="form-grid2">
+            <div class="field"><label>Blood Group Needed</label>
+              <select id="reqBlood">
+                <option value="">Select</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="field"><label>Your City</label><input type="text" id="reqCity" placeholder="City"/></div>
+            <div class="field"><label>Reason</label><input type="text" id="reqReason" placeholder="e.g. Surgery, Accident"/></div>
+            <div class="field"><label>Urgency</label>
+              <select id="reqUrgency">
+                <option value="normal">Normal</option>
+                <option value="urgent">Urgent</option>
+                <option value="emergency">Emergency</option>
+              </select>
+            </div>
+            <div class="field full"><label>Message (optional)</label><input type="text" id="reqMsg" placeholder="Any additional info..."/></div>
+          </div>
+          <button class="btn-primary" onclick="submitRequest()">Send Request 🩸</button>
+          <div id="reqMsg2" class="form-msg"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH -->
+      <section id="usec-search" class="usec">
+        <h2>Search Donors</h2>
+        <div class="search-bar-row">
+          <select id="searchBG">
+            <option value="">All Blood Groups</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+          <input type="text" id="searchCity" placeholder="City / Location"/>
+          <button class="btn-primary" onclick="searchDonors()">Search</button>
+        </div>
+        <div id="searchResults" class="donor-grid"></div>
+      </section>
+
+      <!-- MY REQUESTS -->
+      <section id="usec-myrequests" class="usec">
+        <h2>My Blood Requests</h2>
+        <div id="myRequestsList"></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="usec-history" class="usec">
+        <h2>My Donation History</h2>
+        <div id="myDonationHistory"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="usec-profile" class="usec">
+        <h2>My Profile</h2>
+        <div id="profileContent"></div>
+      </section>
+
+      <!-- COMPATIBILITY -->
+      <section id="usec-compatibility" class="usec">
+        <h2>🔬 Blood Compatibility Checker</h2>
+        <div class="form-card compact">
+          <div class="field"><label>Select Blood Group</label>
+            <select id="compatBG" onchange="checkCompatibility()">
+              <option value="">Select your blood group</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+        </div>
+        <div id="compatResult"></div>
+        <div class="compat-info-grid" id="bgInfoGrid"></div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="usec-events" class="usec">
+        <h2>📅 Blood Drive Events</h2>
+        <div id="userEventsList"></div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="usec-faq" class="usec">
+        <h2>❓ Frequently Asked Questions</h2>
+        <div class="faq-list" id="faqList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div id="notifPanel" class="notif-panel" style="display:none;">
+  <div class="notif-header">
+    <h3>🔔 Notifications</h3>
+    <div>
+      <button onclick="markAllRead()" class="btn-sm">Mark All Read</button>
+      <button onclick="closeNotifications()" class="btn-sm">✕</button>
+    </div>
+  </div>
+  <div id="notifList" class="notif-list"></div>
+</div>
+<div id="notifOverlay" class="notif-overlay" onclick="closeNotifications()" style="display:none;"></div>
+
+<!-- EVENT MODAL (admin) -->
+<div id="eventModal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <h3>Create Blood Drive Event</h3>
+    <div class="field"><label>Event Title</label><input type="text" id="evTitle" placeholder="e.g. Blood Donation Camp"/></div>
+    <div class="field"><label>Date</label><input type="date" id="evDate"/></div>
+    <div class="field"><label>Location</label><input type="text" id="evLocation" placeholder="Full address"/></div>
+    <div class="field"><label>City</label><input type="text" id="evCity" placeholder="City"/></div>
+    <div class="field"><label>Total Slots</label><input type="number" id="evSlots" value="50"/></div>
+    <div class="field"><label>Description</label><input type="text" id="evDesc" placeholder="Brief description"/></div>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="createEvent()">Create Event</button>
+      <button class="btn-cancel" onclick="closeEventModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CERTIFICATE MODAL -->
+<div id="certModal" class="modal-overlay" style="display:none;">
+  <div class="modal cert-modal">
+    <div class="certificate" id="certContent"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="printCert()">🖨️ Print</button>
+      <button class="btn-cancel" onclick="closeCert()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI VOICE CALL MODAL -->
+<div id="aiVoiceModal" class="modal-overlay" style="display:none;">
+  <div class="modal ai-voice-modal">
+    <div class="ai-voice-header">
+      <h3>🤖 AI Donor Voice Call</h3>
+      <button class="btn-cancel" onclick="closeAiVoiceCall()">✕ Close</button>
+    </div>
+
+    <div id="aiKeyCard" class="ai-card">
+      <p class="ai-card-title">Gemini API Key (browser-only, free)</p>
+      <p style="font-size:12.5px;color:var(--text2);margin-bottom:8px">
+        Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--red-light)">aistudio.google.com</a>. Stored locally in your browser only.
+      </p>
+      <div style="display:flex;gap:8px">
+        <input class="ai-input" type="password" id="aiKeyInput" placeholder="AIza...your Gemini API key..."/>
+        <button class="btn-primary" style="padding:9px 16px" onclick="aiSaveKey()">Save</button>
+      </div>
+      <p id="aiKeyStatus" style="font-size:12px;margin-top:6px;color:var(--text2)"></p>
+    </div>
+
+    <div class="ai-card">
+      <p class="ai-card-title">Donor</p>
+      <div class="ai-donor-info">
+        <div class="ai-donor-avatar" id="aiDonorAvatar">D</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:1rem" id="aiDonorName">Select a donor</div>
+          <div style="font-size:0.8rem;color:var(--text2)" id="aiDonorMeta">—</div>
+        </div>
+        <span class="ai-badge" id="aiDonorBlood">—</span>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <p class="ai-card-title">Call Status</p>
+      <div class="ai-status-bar idle" id="aiCallStatusBar">
+        <div class="ai-pulse-dot" id="aiPulseDot" style="animation:none;opacity:.3"></div>
+        <span id="aiCallStatusText">Ready to start AI call</span>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <p class="ai-card-title">Controls</p>
+      <div class="ai-controls">
+        <button class="ai-btn ai-btn-primary" id="aiBtnStart" onclick="aiStartCall()">▶ Start AI Call</button>
+        <button class="ai-btn ai-btn-mic" id="aiBtnMic" onclick="aiToggleMic()" disabled>🎤 Hold to Speak</button>
+        <button class="ai-btn ai-btn-secondary" id="aiBtnSkip" onclick="aiSkipDonor()" disabled>⏭ Skip Donor</button>
+        <button class="ai-btn ai-btn-secondary" id="aiBtnReset" onclick="aiResetCall()">↺ Reset</button>
+      </div>
+      <div style="margin-top:12px">
+        <p style="font-size:11.5px;color:var(--text2);margin-bottom:5px">Live transcript:</p>
+        <div class="ai-live-transcript" id="aiLiveTranscript">Waiting for voice input…</div>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <p class="ai-card-title">Conversation</p>
+      <div class="ai-chat-log" id="aiChatLog">
+        <p style="font-size:12.5px;color:var(--text2);text-align:center;padding:16px 0">Conversation will appear here once the call starts.</p>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <p class="ai-card-title">Outcome</p>
+      <div class="ai-outcome-box" id="aiOutcomeBox">
+        <div class="ai-outcome-icon" id="aiOutcomeIcon"></div>
+        <div>
+          <strong id="aiOutcomeTitle"></strong>
+          <div id="aiOutcomeDetail" style="font-size:0.8rem;color:var(--text2)"></div>
+        </div>
+      </div>
+      <div id="aiAdminUpdateNote" style="display:none;margin-top:10px;font-size:0.8rem;color:var(--text2)">
+        ✅ <strong>Synced</strong> — donor status updated in this admin panel and logged to AI activity.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
