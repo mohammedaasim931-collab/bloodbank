@@ -1,6 +1,6 @@
 const API = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
   ? "http://localhost:5000/api"
-  : "https://YOUR-BACKEND-NAME.onrender.com/api"; // <-- replace after you deploy the backend on Render (Step 3)
+  : "https://bloodbank-cvch.onrender.com/api";
 let currentUser = null;
 let allUsers = [];
 
